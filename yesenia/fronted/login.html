@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FERROMAX | Iniciar Sesión</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- CSS propio -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="app">
+    <div class="ferromax-wrapper">
+
+        <!-- ===== Panel izquierdo (branding) - oculto en móvil ===== -->
+        <div class="brand-panel d-none d-lg-flex flex-column">
+            <div class="brand-panel-overlay"></div>
+
+            <div class="brand-content">
+                <a href="index.html" class="brand-logo">
+                    <span class="brand-logo-icon"><i class="bi bi-nut"></i></span>
+                    <span class="brand-logo-text">FERRO<span class="text-accent">MAX</span></span>
+                </a>
+
+                <h1 class="brand-title">
+                    Todo lo que necesitas<br> para construir <span class="text-accent">en un solo lugar</span>
+                </h1>
+                <p class="brand-subtitle">
+                    Herramientas, materiales de construcción y ferretería en general con la mejor calidad y asesoría experta.
+                </p>
+
+                <ul class="brand-features list-unstyled">
+                    <li><i class="bi bi-truck"></i> Envíos a todo el país</li>
+                    <li><i class="bi bi-shield-check"></i> Garantía en todos nuestros productos</li>
+                    <li><i class="bi bi-headset"></i> Asesoría técnica especializada</li>
+                    <li><i class="bi bi-cash-coin"></i> Precios de fábrica para mayoristas</li>
+                </ul>
+            </div>
+
+            <div class="brand-icons-bg">
+                <i class="bi bi-tools"></i>
+            </div>
+
+            <p class="brand-footer">© 2026 Ferretería FERROMAX. Todos los derechos reservados.</p>
+        </div>
+
+        <!-- ===== Panel derecho (formulario) ===== -->
+        <div class="form-panel">
+
+            <!-- Marca visible solo en móvil -->
+            <div class="mobile-brand d-flex d-lg-none align-items-center justify-content-center gap-2">
+                <span class="brand-logo-icon small"><i class="bi bi-nut"></i></span>
+                <span class="brand-logo-text small">FERRO<span class="text-accent">MAX</span></span>
+            </div>
+
+            <div class="form-card">
+                <h2 class="form-title">Bienvenido de nuevo 👋</h2>
+                <p class="form-subtitle">Ingresa tus credenciales para acceder a tu cuenta</p>
+
+                <!-- Alerta dinámica -->
+                <transition name="fade">
+                    <div v-if="alert.show" :class="['alert', alertClass, 'd-flex', 'align-items-center', 'gap-2']" role="alert">
+                        <i :class="alert.type === 'success' ? 'bi bi-check-circle-fill' : (alert.type === 'info' ? 'bi bi-envelope-check-fill' : 'bi bi-exclamation-triangle-fill')"></i>
+                        <div>{{ alert.message }}</div>
+                    </div>
+                </transition>
+
+                <!-- Enlace de vista previa del correo (solo en modo de prueba, sin SMTP real) -->
+                <a v-if="paso === 'dosfa' && previewUrl" :href="previewUrl" target="_blank" rel="noopener" class="d-block mb-3 small">
+                    <i class="bi bi-box-arrow-up-right"></i> Ver correo de prueba con el código (modo desarrollo)
+                </a>
+
+                <!-- ===== Paso 1: correo + contraseña ===== -->
+                <form v-if="paso === 'credenciales'" novalidate @submit.prevent="handleSubmit">
+                    <!-- Usuario / correo -->
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Correo electrónico</label>
+                        <div class="input-group input-group-icon" :class="{ 'is-invalid-group': submitted && emailError }">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input
+                                type="text"
+                                id="email"
+                                class="form-control"
+                                :class="{ 'is-invalid': submitted && emailError }"
+                                placeholder="ejemplo@correo.com"
+                                v-model.trim="form.email"
+                                autocomplete="username"
+                            >
+                        </div>
+                        <div class="invalid-feedback d-block" v-if="submitted && emailError">{{ emailError }}</div>
+                    </div>
+
+                    <!-- Contraseña -->
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Contraseña</label>
+                        <div class="input-group input-group-icon" :class="{ 'is-invalid-group': submitted && passwordError }">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input
+                                :type="showPassword ? 'text' : 'password'"
+                                id="password"
+                                class="form-control"
+                                :class="{ 'is-invalid': submitted && passwordError }"
+                                placeholder="••••••••"
+                                v-model="form.password"
+                                autocomplete="current-password"
+                            >
+                            <button class="btn btn-toggle-pass" type="button" @click="showPassword = !showPassword" tabindex="-1">
+                                <i :class="showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+                            </button>
+                        </div>
+                        <div class="invalid-feedback d-block" v-if="submitted && passwordError">{{ passwordError }}</div>
+                    </div>
+
+                    <!-- Recordarme / Olvidé contraseña -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="remember" v-model="form.remember">
+                            <label class="form-check-label" for="remember">Recordarme</label>
+                        </div>
+                        <a href="#" class="link-forgot">¿Olvidaste tu contraseña?</a>
+                    </div>
+
+                    <!-- Botón submit -->
+                    <button type="submit" class="btn btn-primary-ferromax w-100" :disabled="loading">
+                        <span v-if="loading" class="spinner-border spinner-border-sm me-2"></span>
+                        {{ loading ? 'Verificando...' : 'Iniciar sesión' }}
+                    </button>
+                </form>
+
+                <!-- ===== Paso 2: código de verificación (2FA) ===== -->
+                <form v-if="paso === 'dosfa'" novalidate @submit.prevent="handleVerificar">
+                    <p class="form-subtitle mb-3">
+                        Ingresa el código de 6 dígitos que enviamos a <strong>{{ form.email }}</strong>
+                    </p>
+
+                    <div class="mb-3">
+                        <label for="codigo" class="form-label">Código de verificación</label>
+                        <div class="input-group input-group-icon">
+                            <span class="input-group-text"><i class="bi bi-shield-lock"></i></span>
+                            <input
+                                type="text"
+                                inputmode="numeric"
+                                maxlength="6"
+                                id="codigo"
+                                class="form-control otp-input"
+                                placeholder="000000"
+                                v-model.trim="codigo"
+                                autocomplete="one-time-code"
+                            >
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-ferromax w-100 mb-2" :disabled="loading">
+                        <span v-if="loading" class="spinner-border spinner-border-sm me-2"></span>
+                        {{ loading ? 'Verificando...' : 'Verificar código' }}
+                    </button>
+
+                    <button type="button" class="btn btn-link w-100" @click="volverACredenciales">
+                        <i class="bi bi-arrow-left"></i> Volver
+                    </button>
+                </form>
+
+                <p class="form-register-link" v-if="paso === 'credenciales'">
+                    ¿No tienes una cuenta? <a href="register.html">Regístrate gratis</a>
+                </p>
+            </div>
+
+            <p class="form-footer d-lg-none">© 2026 Ferretería FERROMAX</p>
+        </div>
+    </div>
+</div>
+
+<!-- Vue 3 -->
+<script src="https://cdn.jsdelivr.net/npm/vue@3.4.31/dist/vue.global.prod.js"></script>
+<!-- Bootstrap Bundle JS (para componentes que lo requieran) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Cliente de la API -->
+<script src="js/api.js"></script>
+<!-- App Vue -->
+<script src="js/app.js"></script>
+</body>
+</html>

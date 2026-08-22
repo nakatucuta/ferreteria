@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FERROMAX | Inicio</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="app">
+    <div class="home-wrapper d-flex flex-column align-items-center justify-content-center">
+        <div class="home-card text-center" v-if="cargando">
+            <div class="spinner-border text-warning" role="status"></div>
+            <p class="mt-3 text-muted">Verificando tu sesión...</p>
+        </div>
+
+        <div class="home-card text-center" v-else>
+            <span class="brand-logo-icon mx-auto mb-3"><i class="bi bi-nut"></i></span>
+            <h1 class="form-title">¡Bienvenido, {{ usuario.nombre }}! 👋</h1>
+            <p class="form-subtitle">Iniciaste sesión correctamente con <strong>{{ usuario.correo }}</strong></p>
+            <button class="btn btn-primary-ferromax mt-3" @click="cerrarSesion" :disabled="cerrando">
+                <span v-if="cerrando" class="spinner-border spinner-border-sm me-2"></span>
+                <i v-else class="bi bi-box-arrow-right me-1"></i>
+                {{ cerrando ? 'Cerrando sesión...' : 'Cerrar sesión' }}
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3.4.31/dist/vue.global.prod.js"></script>
+<script src="js/api.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

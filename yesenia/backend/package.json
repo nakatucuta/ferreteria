@@ -1,0 +1,25 @@
+{
+  "name": "ferromax-backend",
+  "version": "1.0.0",
+  "description": "Backend de autenticacion (registro, login, 2FA por correo) para FERROMAX, con auditoria en MySQL alineada a ISO 27001",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "setup-db": "node src/db/setup.js"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^7.1.0",
+    "morgan": "^1.11.0",
+    "mysql2": "^3.11.0",
+    "nodemailer": "^6.9.14",
+    "winston": "^3.19.0"
+  }
+}
