@@ -15,12 +15,30 @@ const app = express();
 const PORT = process.env.PORT || 4000;
 const FRONTEND_DIR = path.join(__dirname, '..', '..', 'fronted');
 const LOGS_DIR = path.join(__dirname, '..', 'logs');
+const isProduction = process.env.NODE_ENV === 'production';
+const shouldEnforceHttps = isProduction ? process.env.FORCE_HTTPS !== 'false' : process.env.FORCE_HTTPS === 'true';
 
 if (!fs.existsSync(LOGS_DIR)) fs.mkdirSync(LOGS_DIR, { recursive: true });
 
+app.set('trust proxy', Number(process.env.TRUST_PROXY || 1));
+
+app.use((req, res, next) => {
+    const forwardedProto = req.headers['x-forwarded-proto'];
+    const requestProto = Array.isArray(forwardedProto) ? forwardedProto[0] : forwardedProto;
+    const isSecureRequest = req.secure || (requestProto && requestProto.split(',')[0].trim().toLowerCase() === 'https');
+
+    if (shouldEnforceHttps && !isSecureRequest) {
+        const host = req.headers.host || 'localhost';
+        return res.redirect(301, `https://${host}${req.originalUrl}`);
+    }
+
+    return next();
+});
+
 // --- Seguridad de cabeceras HTTP (ISO 27001 - A.8.26 seguridad de aplicaciones) ---
 app.use(helmet({
-    contentSecurityPolicy: false // desactivado porque el front usa CDNs (Bootstrap, Vue, iconos)
+    contentSecurityPolicy: false, // desactivado porque el front usa CDNs (Bootstrap, Vue, iconos)
+    hsts: isProduction ? { maxAge: 31536000, includeSubDomains: true, preload: true } : false
 }));
 
 // --- CORS ---
