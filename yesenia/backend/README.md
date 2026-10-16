@@ -13,6 +13,7 @@ registro de auditoría en base de datos, siguiendo lineamientos de **ISO/IEC 270
 
 1. Revisa el archivo `.env` (ya viene creado con valores por defecto):
    - `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`
+   - `NODE_ENV`, `FORCE_HTTPS`, `TRUST_PROXY`, `FRONTEND_ORIGIN`
    - Si usas XAMPP, confirma el puerto real en `xampp\mysql\bin\my.ini`
      (sección `[mysqld]` → `port`); no siempre es el 3306 por defecto.
 2. Instala las dependencias:
@@ -29,6 +30,13 @@ registro de auditoría en base de datos, siguiendo lineamientos de **ISO/IEC 270
    ```
 5. Abre el navegador en: **http://localhost:4000/login.html**
    (el mismo backend sirve el frontend, así no hay problemas de CORS/cookies).
+
+### HTTPS en desarrollo vs producción
+
+- Desarrollo local: por defecto se mantiene HTTP para que funcione sin certificado TLS real. (verificar con curl -I http://localhost:4010/login.html) (verificar como si estuvieramos en producccion NODE_ENV=production FORCE_HTTPS=true npm start)
+- Producción: si `NODE_ENV=production` y `FORCE_HTTPS` no se desactiva, cualquier petición HTTP se redirige a HTTPS con un 301.
+- Si hay un reverse proxy o balanceador que termina TLS antes de Express, debes configurar `TRUST_PROXY` con el número de proxies a confiar para que Express lea `X-Forwarded-Proto` correctamente.
+- Si la aplicación se sirve directamente sobre HTTPS en producción, también debes tener un certificado válido y un servidor TLS real (Nginx/Apache/traefik, etc.). Este repositorio no incluye certificados ni un listener HTTPS real.
 
 ## 3. Doble factor de autenticación (2FA) por correo
 

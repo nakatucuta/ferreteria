@@ -25,7 +25,11 @@ async function requerirSesion(req, res, next) {
         );
 
         if (filas.length === 0) {
-            res.clearCookie(NOMBRE_COOKIE);
+            res.clearCookie(NOMBRE_COOKIE, {
+                path: '/',
+                secure: process.env.NODE_ENV === 'production' || process.env.FORCE_HTTPS === 'true',
+                sameSite: 'lax'
+            });
             return res.status(401).json({ ok: false, mensaje: 'Tu sesión expiró, inicia sesión de nuevo.' });
         }
 

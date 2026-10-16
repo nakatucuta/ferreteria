@@ -19,6 +19,7 @@ const OTP_EXPIRA_MINUTOS = Number(process.env.OTP_EXPIRA_MINUTOS) || 5;
 const OTP_MAX_INTENTOS = Number(process.env.OTP_MAX_INTENTOS) || 5;
 const SESION_HORAS = Number(process.env.SESSION_DURATION_HOURS) || 8;
 const SESION_DIAS_RECORDAR = Number(process.env.SESSION_DURATION_REMEMBER_DAYS) || 30;
+const SECURE_COOKIES = process.env.NODE_ENV === 'production' || process.env.FORCE_HTTPS === 'true';
 
 const MENSAJE_LOGIN_INVALIDO = 'Correo o contraseña incorrectos.';
 
@@ -233,8 +234,9 @@ async function verificarDobleFactor(req, res, next) {
         res.cookie(NOMBRE_COOKIE, token, {
             httpOnly: true,
             sameSite: 'lax',
-            secure: process.env.NODE_ENV === 'production',
-            maxAge: horasSesion * 60 * 60 * 1000
+            secure: SECURE_COOKIES,
+            maxAge: horasSesion * 60 * 60 * 1000,
+            path: '/'
         });
 
         return res.status(200).json({
@@ -263,7 +265,11 @@ async function logout(req, res, next) {
             await db.query('UPDATE sesiones SET revocado_en = NOW() WHERE id = ?', [req.sesionId]);
             await registrarEvento({ usuarioId: req.usuario.id, correoIntento: req.usuario.correo, evento: 'logout', req });
         }
-        res.clearCookie(NOMBRE_COOKIE);
+        res.clearCookie(NOMBRE_COOKIE, {
+            path: '/',
+            secure: SECURE_COOKIES,
+            sameSite: 'lax'
+        });
         return res.status(200).json({ ok: true, mensaje: 'Sesión cerrada correctamente.' });
     } catch (err) {
         next(err);
